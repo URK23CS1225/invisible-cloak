@@ -1,0 +1,22 @@
+camera:
+  index: 0
+  width: 640
+  height: 480
+
+model:
+  path: models/selfie_segmentation.tflite
+  download_if_missing: true
+  download_url: https://storage.googleapis.com/mediapipe-assets/selfie_segmentation.tflite
+
+processing:
+  background_capture_frames: 60
+  show_debug: false
+
+display:
+  window_name: Invisible Cloak AI (Ubuntu)
+  show_fps: true
+
+logging:
+  level: INFO
+  log_to_file: false
+  log_file_path: logs/app.log

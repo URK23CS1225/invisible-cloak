@@ -1,0 +1,160 @@
+{
+  "task": "build_project",
+  "title": "AI-Based Invisible Cloak on Ubuntu using MediaPipe Selfie Segmentation",
+  "description": "Build a complete AI-based Invisible Cloak project on Ubuntu using Python and the small MediaPipe Selfie Segmentation model (~4.8 MB). The project must run real-time on webcam, segment the person using the model, replace the segmented person region with the pre-captured background, and create an invisible effect. Include Ubuntu-specific setup (apt + pip), model download, virtual environment usage, clean folder structure, modular code, configuration, and documentation.",
+  "environment": {
+    "os": "Ubuntu (Linux)",
+    "shell": "bash",
+    "setup_instructions": [
+      "sudo apt update",
+      "sudo apt install -y python3 python3-pip python3-venv",
+      "sudo apt install -y libgl1 libglib2.0-0",
+      "python3 -m venv venv",
+      "source venv/bin/activate",
+      "pip install --upgrade pip"
+    ]
+  },
+  "requirements": {
+    "language": "python",
+    "python_version": ">=3.10",
+    "libraries": [
+      "mediapipe",
+      "opencv-python",
+      "numpy",
+      "pyyaml"
+    ],
+    "model": {
+      "name": "MediaPipe Selfie Segmentation",
+      "version": "v2",
+      "small_model": true,
+      "download_url": "https://storage.googleapis.com/mediapipe-assets/selfie_segmentation.tflite",
+      "target_path": "models/selfie_segmentation.tflite",
+      "format": "tflite",
+      "size_hint_mb": 5,
+      "behavior": "On first run, if the model file does not exist at target_path, download it automatically from download_url and save it."
+    },
+    "project_structure": {
+      "root_files": [
+        "README.md",
+        "requirements.txt",
+        "config.yaml",
+        ".gitignore",
+        "run.sh"
+      ],
+      "directories": {
+        "src": [
+          "src/__init__.py",
+          "src/main.py",
+          "src/background.py",
+          "src/segmentor.py",
+          "src/invisibility_engine.py",
+          "src/utils/__init__.py",
+          "src/utils/logger.py",
+          "src/utils/config_loader.py",
+          "src/utils/model_downloader.py"
+        ],
+        "tests": [
+          "tests/__init__.py",
+          "tests/test_config_loader.py",
+          "tests/test_model_downloader.py",
+          "tests/test_segmentor_mask_shape.py"
+        ],
+        "models": []
+      }
+    },
+    "features": [
+      "Use cv2.VideoCapture to open the webcam (index from config) with clear error message if camera is not accessible on Ubuntu.",
+      "Capture background before user enters the frame by reading N frames and choosing the last stable one.",
+      "Use MediaPipe Selfie Segmentation to generate a person mask for every frame.",
+      "Create an inverted mask and replace the person region with the background frame to achieve an invisible cloak effect without needing a colored cloth.",
+      "Display the final output in a window named 'Invisible Cloak AI (Ubuntu)'.",
+      "Overlay FPS on the frame using cv2.putText when enabled in config.",
+      "Provide optional debug windows to show the raw mask and intermediate images when debug is enabled.",
+      "Ensure clean resource cleanup on exit: release camera and destroy all OpenCV windows even if exceptions occur.",
+      "Write modular code: main.py for CLI + app entry, background.py for background capture, segmentor.py for MediaPipe logic, invisibility_engine.py for blending logic, utils for logging, config and model downloading.",
+      "Provide Ubuntu-friendly run.sh script that activates venv and runs the main script."
+    ]
+  },
+  "config_details": {
+    "config_file": "config.yaml",
+    "config_fields_example": {
+      "camera": {
+        "index": 0,
+        "width": 640,
+        "height": 480
+      },
+      "model": {
+        "path": "models/selfie_segmentation.tflite",
+        "download_if_missing": true,
+        "download_url": "https://storage.googleapis.com/mediapipe-assets/selfie_segmentation.tflite"
+      },
+      "processing": {
+        "background_capture_frames": 60,
+        "show_debug": false
+      },
+      "display": {
+        "window_name": "Invisible Cloak AI (Ubuntu)",
+        "show_fps": true
+      },
+      "logging": {
+        "level": "INFO",
+        "log_to_file": false,
+        "log_file_path": "logs/app.log"
+      }
+    }
+  },
+  "cli_requirements": {
+    "use_argparse": true,
+    "arguments": [
+      {
+        "name": "--debug",
+        "help": "Enable debug mode and show extra windows (mask, raw frame).",
+        "type": "flag"
+      },
+      {
+        "name": "--camera-index",
+        "help": "Override camera index defined in config.yaml.",
+        "type": "int"
+      },
+      {
+        "name": "--width",
+        "help": "Override frame width.",
+        "type": "int"
+      },
+      {
+        "name": "--height",
+        "help": "Override frame height.",
+        "type": "int"
+      }
+    ]
+  },
+  "documentation": {
+    "readme": {
+      "sections": [
+        "Project Overview",
+        "How the Invisible Cloak Effect Works (Concept Explanation)",
+        "About the MediaPipe Selfie Segmentation Model (size, format, performance)",
+        "Ubuntu Setup Instructions (apt + venv + pip)",
+        "Installation and Dependencies",
+        "How to Run (python src/main.py and ./run.sh on Ubuntu)",
+        "Configuration Guide (config.yaml fields)",
+        "Command Line Options",
+        "Troubleshooting on Ubuntu (camera not opening, DISPLAY errors, missing libraries)",
+        "Ideas for Future Enhancements"
+      ]
+    },
+    "code_style": "PEP8",
+    "docstrings_required": true,
+    "inline_comments_for_core_logic": true
+  },
+  "extras": {
+    "optimize_for_fps": true,
+    "write_modular_and_clean_code": true,
+    "make_project_github_ready": true,
+    "include_example_commands": [
+      "source venv/bin/activate && python src/main.py",
+      "source venv/bin/activate && python src/main.py --debug",
+      "source venv/bin/activate && python src/main.py --camera-index 1"
+    ]
+  }
+}
